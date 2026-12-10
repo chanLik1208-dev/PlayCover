@@ -31,11 +31,12 @@ class AppIntegrity: ObservableObject {
         Bundle.main.resourceURL?.deletingLastPathComponent().deletingLastPathComponent()
     }
 
-    private static var expectedUrl = URL(fileURLWithPath: "/Applications/PlayCover.app")
+    // Remote fork: lives next to the official PlayCover, never replaces it.
+    private static var expectedUrl = URL(fileURLWithPath: "/Applications/PlayCover-Remote.app")
 
     private static var insideAppsFolder: Bool {
         if let url = appUrl {
-            return url.path.contains("Xcode") || url.path.contains(expectedUrl.path)
+            return url.path.contains("Xcode") || url.path.hasPrefix("/Applications/")
         }
         return false
     }
