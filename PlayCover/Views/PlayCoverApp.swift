@@ -17,6 +17,10 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         UpdateScheme.checkForUpdate()
 
+        // Game library for the iPhone app: runs for as long as this app is open (the app quits with its last window).
+        RemotePlayService.shared.attachToDaemon()
+        RemoteDaemonService.shared.startIfEnabled()
+
         UserDefaults.standard.register(
             defaults: ["NSApplicationCrashOnExceptions": true]
         )
@@ -44,6 +48,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         RemotePlayService.shared.stopSynchronously()
+        RemoteDaemonService.shared.stopSynchronously()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

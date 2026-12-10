@@ -12,6 +12,7 @@ struct RemotePlayView: View {
 
     @AppStorage(RemotePlayService.injectKey) private var inject = "minimal"
     @AppStorage(RemotePlayService.headlessKey) private var headless = true
+    @AppStorage(RemotePlayService.codecKey) private var codec = "h264"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -60,6 +61,13 @@ struct RemotePlayView: View {
                     }
                     .pickerStyle(.segmented)
                     Toggle("remoteplay.headless", isOn: $headless)
+                    if inject == "full" && RemoteDaemonService.shared.isEnabled {
+                        Picker("remoteplay.codec", selection: $codec) {
+                            Text("H.264").tag("h264")
+                            Text("HEVC").tag("hevc")
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     Text("remoteplay.applyNext")
                         .font(.caption)
                         .foregroundColor(.secondary)
