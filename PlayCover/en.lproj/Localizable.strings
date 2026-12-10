@@ -360,6 +360,7 @@
 "remoteplay.applyNext" = "Changes apply the next time you start.";
 "remoteplay.start" = "Start";
 "remoteplay.stop" = "Stop";
+"remoteplay.quitGame" = "Quit Game";
 "remoteplay.state.stopped" = "Stopped";
 "remoteplay.state.starting" = "Starting…";
 "remoteplay.state.running" = "Running";

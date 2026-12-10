@@ -380,6 +380,7 @@
 "remoteplay.applyNext" = "變更會在下次啟動時生效。";
 "remoteplay.start" = "開始";
 "remoteplay.stop" = "停止";
+"remoteplay.quitGame" = "結束遊戲";
 "remoteplay.state.stopped" = "已停止";
 "remoteplay.state.starting" = "啟動中…";
 "remoteplay.state.running" = "執行中";

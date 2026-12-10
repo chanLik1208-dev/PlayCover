@@ -73,6 +73,7 @@ struct RemotePlayView: View {
                 .disabled(service.isActive)
                 Button("remoteplay.stop") { service.stop() }
                     .disabled(!service.isActive)
+                Button("remoteplay.quitGame", role: .destructive) { service.quitGame() }
                 Spacer()
                 Button("button.Close") { isPresented = false }
                     .keyboardShortcut(.cancelAction)

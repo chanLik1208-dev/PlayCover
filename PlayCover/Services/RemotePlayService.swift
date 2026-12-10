@@ -5,6 +5,7 @@
 
 import Foundation
 import SwiftUI
+import AppKit
 
 enum RemotePlayState: Equatable {
     case stopped
@@ -132,6 +133,21 @@ class RemotePlayService: NSObject, ObservableObject, URLSessionDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
             if proc.isRunning { kill(pid, SIGKILL) }
         }
+    }
+
+    /// Stop streaming AND quit the game itself. Also cleans up a game left running
+    /// (possibly invisible in headless mode) after its bridge died.
+    func quitGame() {
+        stop()
+        let apps = NSRunningApplication.runningApplications(withBundleIdentifier: bundleId)
+        for app in apps { app.terminate() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            for app in apps where !app.isTerminated { app.forceTerminate() }
+        }
+    }
+
+    var isGameRunning: Bool {
+        !NSRunningApplication.runningApplications(withBundleIdentifier: bundleId).isEmpty
     }
 
     /// Blocking variant for app quit.
