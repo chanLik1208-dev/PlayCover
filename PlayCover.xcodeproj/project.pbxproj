@@ -95,6 +95,9 @@
 		B68FD80D2ACB642100683778 /* PlayAppExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B68FD80C2ACB642100683778 /* PlayAppExtensions.swift */; };
 		B6AB53C929232B4F00039B2E /* KeyCodeNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6AB53C829232B4F00039B2E /* KeyCodeNames.swift */; };
 		B6ABDA2A2971EEF700A46E80 /* ProgressVM.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6ABDA292971EEF700A46E80 /* ProgressVM.swift */; };
+		AA52E00000000000000A0011 /* RemotePlayService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA52E00000000000000A0001 /* RemotePlayService.swift */; };
+		AA52E00000000000000A0012 /* RemotePlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA52E00000000000000A0002 /* RemotePlayView.swift */; };
+		AA52E00000000000000A0013 /* RemotePlaySettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA52E00000000000000A0003 /* RemotePlaySettings.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -207,6 +210,9 @@
 		B68FD80C2ACB642100683778 /* PlayAppExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayAppExtensions.swift; sourceTree = "<group>"; };
 		B6AB53C829232B4F00039B2E /* KeyCodeNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCodeNames.swift; sourceTree = "<group>"; };
 		B6ABDA292971EEF700A46E80 /* ProgressVM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressVM.swift; sourceTree = "<group>"; };
+		AA52E00000000000000A0001 /* RemotePlayService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePlayService.swift; sourceTree = "<group>"; };
+		AA52E00000000000000A0002 /* RemotePlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePlayView.swift; sourceTree = "<group>"; };
+		AA52E00000000000000A0003 /* RemotePlaySettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemotePlaySettings.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -237,6 +243,7 @@
 				6ED6379C28DAAAC100B506FA /* IPASourceSettings.swift */,
 				B6825C3428F3D23600E3015A /* InstallSettings.swift */,
 				ABDAD80929893EA300DC164F /* KeyCoverSettings.swift */,
+				AA52E00000000000000A0003 /* RemotePlaySettings.swift */,
 			);
 			path = Settings;
 			sourceTree = "<group>";
@@ -248,6 +255,7 @@
 				34775E742D493B54001586C2 /* CachedAsyncImageWrapper.swift */,
 				8783CFFA26B8C52D00171041 /* PlayCoverApp.swift */,
 				6E5C68B9289865C8008EC11B /* MainView.swift */,
+				AA52E00000000000000A0002 /* RemotePlayView.swift */,
 				ABED59822887A32F004D782B /* MenuBarView.swift */,
 				6E66B0D428A0039D0099B907 /* ToastView.swift */,
 				365AFB0728847B75008B3542 /* Sparkle.swift */,
@@ -282,6 +290,7 @@
 			children = (
 				53F3802726EB6F6B00D6B525 /* NotifyService.swift */,
 				9280871A2824A8D20034C510 /* SoundDeviceService.swift */,
+				AA52E00000000000000A0001 /* RemotePlayService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -652,6 +661,9 @@
 				92B4D38F2737CF3D0001D7BB /* PlayTools.swift in Sources */,
 				3665EF8928832400007CF915 /* PlayCoverSettingsView.swift in Sources */,
 				9280871B2824A8D20034C510 /* SoundDeviceService.swift in Sources */,
+				AA52E00000000000000A0013 /* RemotePlaySettings.swift in Sources */,
+				AA52E00000000000000A0012 /* RemotePlayView.swift in Sources */,
+				AA52E00000000000000A0011 /* RemotePlayService.swift in Sources */,
 				34775E752D493B59001586C2 /* CachedAsyncImageWrapper.swift in Sources */,
 				A25930F42C49E2BC0006C91C /* PlayAppVM.swift in Sources */,
 				92ECD8AE274E787200DB7AC6 /* AppInfo.swift in Sources */,

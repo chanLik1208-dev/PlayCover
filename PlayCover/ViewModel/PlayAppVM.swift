@@ -16,6 +16,7 @@ class PlayAppVM: ObservableObject {
     @Published var showImportSuccess = false
     @Published var showImportFail = false
     @Published var showKeymapSheet = false
+    @Published var showRemotePlay = false
 
     init(app: PlayApp) {
         self.app = app

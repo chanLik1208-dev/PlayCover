@@ -366,3 +366,22 @@
 "macos.version" = "This app can be installed from Mac App Store";
 "ipaLibrary.AlphabeticalSort" = "Sort source apps alphabetically";
 "alert.install.anyway" = "Install Anyway";
+
+"playapp.remotePlay" = "遠端遊玩";
+"preferences.tab.remoteplay" = "遠端遊玩";
+"preferences.remoteplay.path" = "playcover-remote 資料夾：";
+"preferences.remoteplay.pathHint" = "包含 host.py 的資料夾。";
+"remoteplay.copyURL" = "複製網址";
+"remoteplay.fps" = "FPS：%.1f";
+"remoteplay.inject" = "注入模式";
+"remoteplay.inject.minimal" = "minimal（只有觸控）";
+"remoteplay.inject.full" = "full（觸控 + 原生畫面）";
+"remoteplay.headless" = "無頭模式";
+"remoteplay.applyNext" = "變更會在下次啟動時生效。";
+"remoteplay.start" = "開始";
+"remoteplay.stop" = "停止";
+"remoteplay.state.stopped" = "已停止";
+"remoteplay.state.starting" = "啟動中…";
+"remoteplay.state.running" = "執行中";
+"remoteplay.state.error" = "錯誤";
+"remoteplay.error.noScript" = "找不到 host.py：%@";

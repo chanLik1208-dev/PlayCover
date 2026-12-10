@@ -1,0 +1,245 @@
+//
+//  RemotePlayService.swift
+//  PlayCover
+//
+
+import Foundation
+import SwiftUI
+
+enum RemotePlayState: Equatable {
+    case stopped
+    case starting
+    case running
+    case error(String)
+}
+
+/// Runs playcover-remote's host.py as a child process and tracks its state. Only one session at a time.
+class RemotePlayService: NSObject, ObservableObject, URLSessionDelegate {
+    static let shared = RemotePlayService()
+
+    static let defaultPath = "/Users/kyra/Projects/playcover-remote"
+    static let pathKey = "RemotePlayPath"
+    static let injectKey = "RemotePlayInject"
+    static let headlessKey = "RemotePlayHeadless"
+
+    @Published var state: RemotePlayState = .stopped
+    @Published var appName = ""
+    @Published var bundleId = ""
+    @Published var url: URL?
+    @Published var fps: Double?
+    @Published var logLines: [String] = []
+
+    private var process: Process?
+    private var pollTimer: Timer?
+    private var pendingLine = ""
+    private var stopRequested = false
+    private var session: URLSession?
+
+    var isActive: Bool {
+        state == .starting || state == .running
+    }
+
+    var lastLog: String {
+        logLines.suffix(8).joined(separator: "\n")
+    }
+
+    // MARK: - Start / stop
+    func start(app: PlayApp) {
+        start(bundleId: app.info.bundleIdentifier, name: app.name)
+    }
+
+    func start(bundleId: String, name: String) {
+        guard !isActive else { return }
+        let defaults = UserDefaults.standard
+        let dir = defaults.string(forKey: Self.pathKey) ?? Self.defaultPath
+        let script = URL(fileURLWithPath: dir).appendingPathComponent("host.py")
+        self.bundleId = bundleId
+        appName = name
+        url = nil
+        fps = nil
+        logLines = []
+        pendingLine = ""
+        stopRequested = false
+
+        guard FileManager.default.fileExists(atPath: script.path) else {
+            state = .error(String(format: NSLocalizedString("remoteplay.error.noScript", comment: ""), script.path))
+            return
+        }
+
+        let inject = defaults.string(forKey: Self.injectKey) ?? "minimal"
+        let headless = defaults.object(forKey: Self.headlessKey) as? Bool ?? true
+        var env = ProcessInfo.processInfo.environment
+        env["PLAYTOUCH_APP"] = bundleId
+        env["PLAYTOUCH_INJECT"] = inject == "full" ? "full" : "minimal"
+        env["PYTHONUNBUFFERED"] = "1"
+        if headless {
+            env["PLAYTOUCH_HEADLESS"] = "1"
+        } else {
+            env.removeValue(forKey: "PLAYTOUCH_HEADLESS")
+        }
+        env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + (env["PATH"] ?? "/usr/bin:/bin")
+
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+        proc.arguments = ["python3", script.path]
+        proc.currentDirectoryURL = URL(fileURLWithPath: dir)
+        proc.environment = env
+        let pipe = Pipe()
+        proc.standardOutput = pipe
+        proc.standardError = pipe
+        pipe.fileHandleForReading.readabilityHandler = { [weak self] handle in
+            let data = handle.availableData
+            guard !data.isEmpty else {
+                handle.readabilityHandler = nil
+                return
+            }
+            DispatchQueue.main.async { self?.consume(data) }
+        }
+        proc.terminationHandler = { [weak self] finished in
+            DispatchQueue.main.async { self?.didExit(finished) }
+        }
+
+        do {
+            try proc.run()
+        } catch {
+            state = .error(error.localizedDescription)
+            return
+        }
+        process = proc
+        state = .starting
+        startPolling()
+    }
+
+    /// Point the (stopped) service at an app; a running session is left alone since only one is allowed.
+    func prepare(app: PlayApp) {
+        guard !isActive else { return }
+        bundleId = app.info.bundleIdentifier
+        appName = app.name
+        url = nil
+        fps = nil
+        state = .stopped
+    }
+
+    /// SIGTERM first, SIGKILL after 3 seconds if the process is still alive.
+    func stop() {
+        guard let proc = process, proc.isRunning else {
+            if isActive { state = .stopped }
+            return
+        }
+        stopRequested = true
+        proc.terminate()
+        let pid = proc.processIdentifier
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            if proc.isRunning { kill(pid, SIGKILL) }
+        }
+    }
+
+    /// Blocking variant for app quit.
+    func stopSynchronously() {
+        guard let proc = process, proc.isRunning else { return }
+        stopRequested = true
+        proc.terminate()
+        let deadline = Date().addingTimeInterval(3)
+        while proc.isRunning && Date() < deadline {
+            Thread.sleep(forTimeInterval: 0.05)
+        }
+        if proc.isRunning { kill(proc.processIdentifier, SIGKILL) }
+    }
+
+    // MARK: - Output
+    private func consume(_ data: Data) {
+        pendingLine += String(decoding: data, as: UTF8.self)
+        var parts = pendingLine.components(separatedBy: "\n")
+        pendingLine = parts.removeLast()
+        for raw in parts {
+            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !line.isEmpty else { continue }
+            logLines.append(line)
+            if logLines.count > 200 { logLines.removeFirst(logLines.count - 200) }
+            if url == nil, let found = Self.parseURL(line) {
+                url = found
+            }
+        }
+    }
+
+    static func parseURL(_ line: String) -> URL? {
+        guard let range = line.range(of: #"https?://[^\s]+#[0-9A-Za-z]+"#, options: .regularExpression) else {
+            return nil
+        }
+        return URL(string: String(line[range]))
+    }
+
+    private func didExit(_ finished: Process) {
+        guard process === finished else { return }
+        process = nil
+        stopPolling()
+        fps = nil
+        if stopRequested || finished.terminationStatus == 0 {
+            state = .stopped
+        } else {
+            state = .error(lastLog.isEmpty ? "exit \(finished.terminationStatus)" : lastLog)
+        }
+    }
+
+    // MARK: - Health polling
+    private func startPolling() {
+        stopPolling()
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 2
+        session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            self?.poll()
+        }
+    }
+
+    private func stopPolling() {
+        pollTimer?.invalidate()
+        pollTimer = nil
+        session?.invalidateAndCancel()
+        session = nil
+    }
+
+    private func poll() {
+        guard let url = url, let session = session,
+              var comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let token = url.fragment else { return }
+        comps.fragment = nil
+        comps.path = "/health"
+        guard let healthURL = comps.url else { return }
+        var request = URLRequest(url: healthURL)
+        request.setValue(token, forHTTPHeaderField: "X-PlayTouch-Token")
+        session.dataTask(with: request) { [weak self] data, response, _ in
+            var value: Double?
+            var ok = false
+            if let http = response as? HTTPURLResponse, http.statusCode == 200 {
+                ok = true
+                if let data = data,
+                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    value = (json["encoderFPS"] as? NSNumber)?.doubleValue
+                        ?? (json["captureFPS"] as? NSNumber)?.doubleValue
+                }
+            }
+            DispatchQueue.main.async {
+                guard let self = self, self.process != nil else { return }
+                if ok {
+                    self.state = .running
+                    self.fps = value
+                } else if self.state == .running {
+                    self.fps = nil
+                }
+            }
+        }.resume()
+    }
+
+    // The host serves a self-signed certificate in full mode; only trust it for the session's own host.
+    func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge,
+                    completionHandler: @escaping (URLSession.AuthChallengeDisposition, URLCredential?) -> Void) {
+        if challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+           challenge.protectionSpace.host == url?.host,
+           let trust = challenge.protectionSpace.serverTrust {
+            completionHandler(.useCredential, URLCredential(trust: trust))
+        } else {
+            completionHandler(.performDefaultHandling, nil)
+        }
+    }
+}

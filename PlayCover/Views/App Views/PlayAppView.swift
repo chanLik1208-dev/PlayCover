@@ -49,6 +49,10 @@ struct PlayAppView: View {
                     Button("playapp.keymap", systemImage: "keyboard", action: {
                         viewModel.showKeymapSheet.toggle()
                     })
+                    Button("playapp.remotePlay", systemImage: "iphone.gen3.radiowaves.left.and.right", action: {
+                        RemotePlayService.shared.prepare(app: viewModel.app)
+                        viewModel.showRemotePlay.toggle()
+                    })
                 }
                 Divider()
                 Group {
@@ -86,6 +90,9 @@ struct PlayAppView: View {
             .sheet(isPresented: $viewModel.showSettings) {
                 AppSettingsView(viewModel: AppSettingsVM(app: viewModel.app),
                                 showKeymapSheet: $viewModel.showKeymapSheet)
+            }
+            .sheet(isPresented: $viewModel.showRemotePlay) {
+                RemotePlayView(isPresented: $viewModel.showRemotePlay)
             }
             .sheet(isPresented: $viewModel.showKeymapSheet) {
                 KeymapView(showKeymapSheet: $viewModel.showKeymapSheet, viewModel: KeymapViewVM(app: viewModel.app))

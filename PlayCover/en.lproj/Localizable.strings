@@ -346,3 +346,22 @@
 "alert.version.title" = "New Version Available";
 "alert.version.text" = "A new version for %@ is available. Do you want to download it?";
 
+
+"playapp.remotePlay" = "Remote Play";
+"preferences.tab.remoteplay" = "Remote Play";
+"preferences.remoteplay.path" = "playcover-remote folder:";
+"preferences.remoteplay.pathHint" = "The folder that contains host.py.";
+"remoteplay.copyURL" = "Copy URL";
+"remoteplay.fps" = "FPS: %.1f";
+"remoteplay.inject" = "Injection mode";
+"remoteplay.inject.minimal" = "Minimal (touch only)";
+"remoteplay.inject.full" = "Full (touch + native video)";
+"remoteplay.headless" = "Headless";
+"remoteplay.applyNext" = "Changes apply the next time you start.";
+"remoteplay.start" = "Start";
+"remoteplay.stop" = "Stop";
+"remoteplay.state.stopped" = "Stopped";
+"remoteplay.state.starting" = "Starting…";
+"remoteplay.state.running" = "Running";
+"remoteplay.state.error" = "Error";
+"remoteplay.error.noScript" = "host.py not found: %@";
