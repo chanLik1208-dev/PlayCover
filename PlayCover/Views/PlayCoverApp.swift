@@ -52,7 +52,8 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        return true
+        // Remote fork: keep running in the background so the phone game library stays available (quit with ⌘Q / Dock)
+        return false
     }
 
     @objc func powerStateChanged(_ notification: Notification) {
