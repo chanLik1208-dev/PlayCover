@@ -73,11 +73,8 @@ class RemotePlayService: NSObject, ObservableObject, URLSessionDelegate {
         env["PLAYTOUCH_APP"] = bundleId
         env["PLAYTOUCH_INJECT"] = inject == "full" ? "full" : "minimal"
         env["PYTHONUNBUFFERED"] = "1"
-        if headless {
-            env["PLAYTOUCH_HEADLESS"] = "1"
-        } else {
-            env.removeValue(forKey: "PLAYTOUCH_HEADLESS")
-        }
+        // host.py defaults to headless when the variable is missing, so "off" must be explicit.
+        env["PLAYTOUCH_HEADLESS"] = headless ? "1" : "0"
         env["PATH"] = "/opt/homebrew/bin:/usr/local/bin:" + (env["PATH"] ?? "/usr/bin:/bin")
 
         let proc = Process()
