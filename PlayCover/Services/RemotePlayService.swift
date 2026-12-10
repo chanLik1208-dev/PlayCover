@@ -21,7 +21,7 @@ enum RemotePlayState: Equatable {
 class RemotePlayService: NSObject, ObservableObject, URLSessionDelegate {
     static let shared = RemotePlayService()
 
-    static let defaultPath = "/Users/kyra/Projects/playcover-remote"
+    static let defaultPath = NSHomeDirectory() + "/Projects/playcover-remote"
     static let pathKey = "RemotePlayPath"
     static let injectKey = "RemotePlayInject"
     static let headlessKey = "RemotePlayHeadless"
